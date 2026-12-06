@@ -19,38 +19,38 @@ Provider agnosticism means _controlled replaceability_, not identical behavior. 
 
 **Confirmed by the user**
 
-| Area                 | Decision                                                                                                                       |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Language             | TypeScript-first                                                                                                               |
-| First workloads      | Structured generation + a bounded tool-using agent                                                                             |
-| Deployment           | Standard cloud app using hosted model APIs                                                                                     |
-| Reuse model          | Template: teams fork the repo, add use cases in it, and configure it. Not published to npm; not a shared service              |
-| Agent authority      | Read-only tools first                                                                                                          |
-| Scope                | Backend only; frontend deferred                                                                                                |
-| AI evaluation        | LangSmith (replaces the earlier Promptfoo recommendation)                                                                      |
-| Model integration    | AI SDK Core + **direct** provider adapters from the start (no hand-written HTTP adapter first), behind a thin app-owned facade |
-| First provider       | OpenAI                                                                                                                         |
+| Area              | Decision                                                                                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Language          | TypeScript-first                                                                                                               |
+| First workloads   | Structured generation + a bounded tool-using agent                                                                             |
+| Deployment        | Standard cloud app using hosted model APIs                                                                                     |
+| Reuse model       | Template: teams fork the repo, add use cases in it, and configure it. Not published to npm; not a shared service               |
+| Agent authority   | Read-only tools first                                                                                                          |
+| Scope             | Backend only; frontend deferred                                                                                                |
+| AI evaluation     | LangSmith (replaces the earlier Promptfoo recommendation)                                                                      |
+| Model integration | AI SDK Core + **direct** provider adapters from the start (no hand-written HTTP adapter first), behind a thin app-owned facade |
+| First provider    | OpenAI                                                                                                                         |
 
 **Recommended, not yet approved**
 
-| Technology                                         | Role                                                                        |
-| -------------------------------------------------- | --------------------------------------------------------------------------- |
-| Node.js (current LTS)                              | Runtime                                                                     |
-| Zod                                                | Config, output, and tool-input schemas; business rules validated separately |
-| Plain functions                                    | Predictable workflow sequencing                                             |
-| OpenTelemetry                                      | Portable traces/metrics; content capture **off** by default                 |
-| Vitest                                             | Deterministic backend tests (fakes, no credentials)                         |
+| Technology            | Role                                                                        |
+| --------------------- | --------------------------------------------------------------------------- |
+| Node.js (current LTS) | Runtime                                                                     |
+| Zod                   | Config, output, and tool-input schemas; business rules validated separately |
+| Plain functions       | Predictable workflow sequencing                                             |
+| OpenTelemetry         | Portable traces/metrics; content capture **off** by default                 |
+| Vitest                | Deterministic backend tests (fakes, no credentials)                         |
 
 A dedicated vendor SDK is justified only if a required feature fails qualification through AI SDK.
 
 **Open**
 
-| Question                                | Why it matters                                                                                                     |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Second provider                         | Provider agnosticism is untested until a second provider passes the same eval suite                                |
-| Add an MCP server?                      | A second entry point beside the HTTP server, with its own auth and audit                                           |
-| Provider credential identity            | One service credential vs per-tenant credentials changes credential references and audit records                   |
-| Audit sink failure behavior             | Recommended: a tool call fails if its audit record cannot be written                                               |
+| Question                     | Why it matters                                                                                   |
+| ---------------------------- | ------------------------------------------------------------------------------------------------ |
+| Second provider              | Provider agnosticism is untested until a second provider passes the same eval suite              |
+| Add an MCP server?           | A second entry point beside the HTTP server, with its own auth and audit                         |
+| Provider credential identity | One service credential vs per-tenant credentials changes credential references and audit records |
+| Audit sink failure behavior  | Recommended: a tool call fails if its audit record cannot be written                             |
 
 ## 3. Packaging
 
@@ -64,13 +64,13 @@ A dedicated vendor SDK is justified only if a required feature fails qualificati
 
 **Layout** (one app, one deployable)
 
-| Path                    | Contents                                                                                  |
-| ----------------------- | ----------------------------------------------------------------------------------------- |
-| `src/core/`             | Model facade, profiles, tool executor, agent loop, config schema, audit events            |
-| `src/features/<name>/`  | One use case: prompts, schema, business rules, tools, and a transport-agnostic function with thin route adapters; added by the forking team |
-| `src/server/`           | HTTP server: routes, authentication → execution context, OTel and audit sink wiring       |
-| `evals/<name>/`         | Dataset, rubric, scorers, thresholds for one use case                                     |
-| `docs/decisions/`       | Short decision records                                                                    |
+| Path                   | Contents                                                                                                                                    |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/core/`            | Model facade, profiles, tool executor, agent loop, config schema, audit events                                                              |
+| `src/features/<name>/` | One use case: prompts, schema, business rules, tools, and a transport-agnostic function with thin route adapters; added by the forking team |
+| `src/server/`          | HTTP server: routes, authentication → execution context, OTel and audit sink wiring                                                         |
+| `evals/<name>/`        | Dataset, rubric, scorers, thresholds for one use case                                                                                       |
+| `docs/decisions/`      | Short decision records                                                                                                                      |
 
 Deployment settings come from the environment, documented in `.env.example`, never from code.
 
@@ -133,7 +133,7 @@ One config object, validated with Zod at startup; invalid config fails fast. Eve
 | Prompts               | Versioned prompt files; ID + version recorded in telemetry and audit         | Bundled with the use case                                   |
 | Limits                | Turns, total tool calls, returned bytes, model output, deadline, concurrency | 5 turns, sequential tool execution; others set per use case |
 | Tool scopes           | Allowlist per profile and tenant                                             | Read-only tools; provider-executed tools excluded           |
-| Retries               | Which layer retries, and how often                                           | AI SDK's 2 retries, or 0 if an outer layer retries           |
+| Retries               | Which layer retries, and how often                                           | AI SDK's 2 retries, or 0 if an outer layer retries          |
 | Credential references | Env var or secret-manager name, never the secret itself                      | `OPENAI_API_KEY`                                            |
 | Telemetry             | Content capture                                                              | Off                                                         |
 | Audit sink            | Where audit events go                                                        | Required; running without one is an explicit opt-out        |
