@@ -1,0 +1,2 @@
+# Store and check out text files with LF on every OS, so Prettier and CI agree.
+* text=auto eol=lf
