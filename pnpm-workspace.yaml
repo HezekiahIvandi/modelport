@@ -1,0 +1,5 @@
+# pnpm project settings. Since pnpm 11, .npmrc holds only auth/registry settings.
+# Record exact versions (1.2.3, not ^1.2.3) when adding dependencies.
+saveExact: true
+# Fail install, instead of warning, when Node does not match "engines".
+engineStrict: true
