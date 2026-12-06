@@ -1,15 +1,12 @@
 {
   "name": "modelport",
-  "private": true,
   "version": "0.0.0",
+  "private": true,
   "description": "Provider-agnostic TypeScript backend template for generative and agentic AI.",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
   "author": "Hezekiah Ivandi",
   "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@12.26.0",
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
@@ -17,6 +14,18 @@
       "onFail": "download"
     }
   },
-  "packageManager": "pnpm@12.26.0",
-  "type": "module"
+  "engines": {
+    "node": ">=26.14.0 <27"
+  },
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=.env src/server/main.ts",
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "build": "pnpm run clean && tsc -p tsconfig.build.json",
+    "start": "node --enable-source-maps dist/server/main.js",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "typescript": "6.0.3"
+  }
 }
